@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChengYou - 全端開發作品集</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --base-bg: #0d1117;
+            --primary-glow: #00a9ff;
+            --secondary-glow: #9c32ff;
+            --card-bg: rgba(22, 27, 34, 0.6);
+            --text-primary: #e6edf3;
+            --text-secondary: #7d8590;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --border-hover: rgba(255, 255, 255, 0.3);
+            --radius: 16px;
+            --transition-speed: 0.4s;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Noto Sans TC', 'Inter', sans-serif;
+            background-color: var(--base-bg);
+            color: var(--text-primary);
+            line-height: 1.7;
+            cursor: none;
+            overflow-x: hidden;
+        }
+
+        /* --- 極光背景與滑鼠光標特效 --- */
+        #aurora-background {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            background: radial-gradient(40% 40% at 20% 80%, var(--primary-glow) 0%, transparent 100%),
+                        radial-gradient(30% 30% at 80% 30%, var(--secondary-glow) 0%, transparent 100%);
+            opacity: 0.15;
+            animation: aurora 20s linear infinite;
+            z-index: -1;
+        }
+        @keyframes aurora {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        #cursor-glow {
+            position: fixed;
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s;
+            z-index: -1;
+            opacity: 0.2;
+        }
+
+        /* --- 佈局與標題 --- */
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
+        .hero {
+            text-align: center;
+            padding: 8rem 1.5rem;
+            position: relative;
+        }
+        .hero h1 { font-size: 3.5rem; font-weight: 700; margin-bottom: 1.5rem; letter-spacing: 1px; }
+        .hero p { font-size: 1.25rem; max-width: 650px; margin: 0 auto; color: var(--text-secondary); }
+        .projects-section { padding: 4rem 0; }
+        .section-title { text-align: center; font-size: 2.8rem; margin-bottom: 4rem; font-weight: 700; }
+
+        /* --- 玻璃擬態專案卡片 --- */
+        .project-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 2.5rem; }
+        .project-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: all var(--transition-speed) cubic-bezier(0.25, 0.8, 0.25, 1);
+            transform: translateY(20px);
+            opacity: 0;
+        }
+        .project-card.visible { transform: translateY(0); opacity: 1; }
+        .project-card:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 16px 40px rgba(0,0,0,0.3);
+        }
+        .project-image-container { height: 240px; overflow: hidden; }
+        .project-image { width: 100%; height: 100%; object-fit: cover; object-position: top center; transition: transform 0.5s ease; }
+        .project-card:hover .project-image { transform: scale(1.1); }
+        .project-content { padding: 1.5rem; display: flex; flex-direction: column; flex-grow: 1; }
+        .project-tags { margin-bottom: 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+        .tag { display: inline-block; background-color: rgba(0, 169, 255, 0.1); color: var(--primary-glow); border: 1px solid rgba(0, 169, 255, 0.2); padding: 0.25rem 0.75rem; border-radius: 15px; font-size: 0.8rem; font-weight: 500; }
+        .project-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.75rem; }
+        .project-description { color: var(--text-secondary); margin-bottom: 1.5rem; flex-grow: 1; font-size: 0.95rem; }
+        .project-buttons { display: flex; gap: 1rem; margin-top: auto; }
+        .project-button {
+            flex: 1; background: transparent; color: var(--text-primary);
+            border: 1px solid var(--border-hover);
+            padding: 0.8rem 1.5rem; border-radius: 8px; text-decoration: none;
+            text-align: center; font-weight: 500; transition: all var(--transition-speed);
+            cursor: pointer; font-size: 1rem; backdrop-filter: blur(5px);
+        }
+        .project-button:hover { background-color: var(--primary-glow); border-color: var(--primary-glow); color: var(--base-bg); }
+        
+        /* --- Modal 互動視窗 --- */
+        .modal-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(13, 17, 23, 0.8);
+            backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 1000; opacity: 0; visibility: hidden; transition: opacity var(--transition-speed);
+        }
+        .modal-container.active { opacity: 1; visibility: visible; }
+        .modal-content {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            width: 95%; height: 95%;
+            max-width: 1500px;
+            display: flex; flex-direction: column;
+            transform: scale(0.95) translateY(10px);
+            transition: transform var(--transition-speed);
+            box-shadow: 0 16px 40px rgba(0,0,0,0.3);
+        }
+        .modal-container.active .modal-content { transform: scale(1) translateY(0); }
+        .modal-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1rem 1.5rem; border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+        .modal-title { font-size: 1.2rem; font-weight: 500; }
+        .modal-actions { display: flex; gap: 1rem; }
+        .modal-action-btn { font-size: 1.5rem; border: none; background: none; cursor: pointer; color: var(--text-secondary); transition: color var(--transition-speed); }
+        .modal-action-btn:hover { color: var(--text-primary); }
+        .modal-iframe-container { flex-grow: 1; position: relative; padding: 0.5rem; background: var(--base-bg); border-bottom-left-radius: var(--radius); border-bottom-right-radius: var(--radius); }
+        .modal-iframe { width: 100%; height: 100%; border: none; background: #fff; border-radius: 8px; }
+        
+        .custom-alert {
+            position: fixed; top: -100px; left: 50%; transform: translateX(-50%);
+            background: linear-gradient(45deg, var(--primary-glow), var(--secondary-glow)); 
+            color: white;
+            padding: 1rem 2rem; border-radius: 8px; box-shadow: 0 4px 15px var(--shadow-dark);
+            z-index: 2000; transition: top 0.5s cubic-bezier(0.17, 0.84, 0.44, 1);
+            font-weight: 500;
+            cursor: auto;
+        }
+        .custom-alert.show { top: 20px; }
+
+        .footer { text-align: center; padding: 2rem; color: var(--text-secondary); margin-top: 2rem; border-top: 1px solid var(--border-color); }
+    </style>
+</head>
+<body>
+    <div id="cursor-glow"></div>
+    <div id="aurora-background"></div>
+
+    <header class="hero">
+        <h1>ChengYou 作品集</h1>
+        <p>一位享受從無到有、打造數位產品的全端工程師。<br>我相信最好的產品來自於清晰的邏輯與對使用者體驗的堅持。</p>
+    </header>
+
+    <main>
+        <section class="projects-section">
+            <div class="container">
+                <h2 class="section-title">精選專案</h2>
+                <div class="project-grid">
+
+                    <div class="project-card">
+                        <div class="project-image-container"><img src="images/shunjan-preview.png" alt="順然藥品 線上訂購系統 專案預覽" class="project-image"></div>
+                        <div class="project-content">
+                            <div class="project-tags"><span class="tag">全端系統</span><span class="tag">Google Apps Script</span></div>
+                            <h3 class="project-title">順然藥品 線上訂購系統</h3>
+                            <p class="project-description">一個為特定企業打造的B2B訂購平台。客戶需使用帳號密碼登入，系統能即時搜尋庫存品項並下單。後端採用Google Apps Script自動化處理訂單、同步庫存並寄發Email確認信。</p>
+                            <div class="project-buttons">
+                                <button class="project-button launch-demo" data-url="https://chengyou0503.github.io/shunjan/" data-title="順然藥品 線上訂購系統 (展示模式)">互動體驗</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="project-card">
+                        <div class="project-image-container"><img src="images/show-m-thing-preview.png" alt="金倢理債王 形象網站 專案預覽" class="project-image"></div>
+                       <div class="project-content">
+                           <div class="project-tags"><span class="tag">形象網站</span><span class="tag">財務工具</span></div>
+                           <h3 class="project-title">金倢理債王 財務工具網</h3>
+                           <p class="project-description">一個提供多種線上財務試算工具的形象網站。此專案不僅有專業的服務介紹，更整合了利率計算、存款積數、房屋坪數換算等多達七種實用工具，將複雜的財務計算變得簡單易用。</p>
+                           <div class="project-buttons">
+                               <button class="project-button launch-demo" data-url="https://chengyou0503.github.io/show-m-thing/" data-title="金倢理債王 財務工具網 (展示模式)">互動體驗</button>
+                           </div>
+                       </div>
+                   </div>
+
+                   <div class="project-card">
+                       <div class="project-image-container"><img src="images/heqin-preview.png" alt="和勤農產行 線上訂購 專案預覽" class="project-image"></div>
+                      <div class="project-content">
+                          <div class="project-tags"><span class="tag">企業官網</span><span class="tag">線上訂購</span></div>
+                          <h3 class="project-title">和勤農產行 線上訂購</h3>
+                          <p class="project-description">為農產品行業設計的線上訂購官網。客戶可依據商品分類瀏覽並訂購商品，後端系統能處理客戶資料驗證與訂單提交，是一個結合企業形象與電子商務功能的實例。</p>
+                          <div class="project-buttons">
+                              <button class="project-button launch-demo" data-url="https://chengyou0503.github.io/heqin/" data-title="和勤農產行 線上訂購 (展示模式)">互動體驗</button>
+                          </div>
+                      </div>
+                  </div>
+
+                    <div class="project-card">
+                        <div class="project-image-container"><img src="images/map-preview.png" alt="旅程費用估算 專案預覽" class="project-image"></div>
+                        <div class="project-content">
+                            <div class="project-tags"><span class="tag">前端應用</span><span class="tag">Google Maps API</span></div>
+                            <h3 class="project-title">旅程費用估算器</h3>
+                            <p class="project-description">一個深度整合 Google Maps API 的實用工具。使用者輸入起訖點後，能即時呼叫後端 API 計算預估的車資、距離與時間，並在前端地圖上繪製出完整路線，是 API 整合的絕佳範例。</p>
+                            <div class="project-buttons">
+                                <button class="project-button launch-demo" data-url="https://chengyou0503.github.io/map/" data-title="旅程費用估算器 (展示模式)">互動體驗</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="project-card">
+                        <div class="project-image-container"><img src="images/belief-preview.png" alt="意念國際精品 線上訂購系統 專案預覽" class="project-image"></div>
+                        <div class="project-content">
+                            <div class="project-tags"><span class="tag">視覺設計</span><span class="tag">精品電商</span></div>
+                            <h3 class="project-title">意念國際精品 訂購系統</h3>
+                            <p class="project-description">一個專為高單價精品設計的線上訂購系統。此專案注重視覺呈現，採用附帶圖片的商品卡片式設計，並提供流暢的商品系列切換與訂購流程，完美結合了美學與功能性。</p>
+                            <div class="project-buttons">
+                                <button class="project-button launch-demo" data-url="https://chengyou0503.github.io/belief/" data-title="意念國際精品 訂購系統 (展示模式)">互動體驗</button>
+                            </div>
+                        </div>
+                    </div>
+                  
+                  <div class="project-card">
+                      <div class="project-image-container"><img src="images/sanneng-preview.png" alt="三能國際 線上訂購 專案預覽" class="project-image"></div>
+                      <div class="project-content">
+                          <div class="project-tags"><span class="tag">產品目錄</span><span class="tag">前端開發</span></div>
+                          <h3 class="project-title">三能國際 線上訂購</h3>
+                          <p class="project-description">一個經典的產品展示目錄網頁。使用者需先輸入訂購人資訊才能瀏覽商品，系統具備清晰的導覽列與產品分類，讓使用者可以輕鬆瀏覽不同系列下的產品與規格。</p>
+                          <div class="project-buttons">
+                              <button class="project-button launch-demo" data-url="https://chengyou0503.github.io/sanneng/" data-title="三能國際 線上訂購 (展示模式)">互動體驗</button>
+                          </div>
+                      </div>
+                  </div>
+
+                    <div class="project-card">
+                        <div class="project-image-container"><img src="images/huatuo-preview.png" alt="華陀酒業 線上訂購 專案預覽" class="project-image"></div>
+                        <div class="project-content">
+                            <div class="project-tags"><span class="tag">前端介面</span><span class="tag">UI/UX</span></div>
+                            <h3 class="project-title">華陀酒業 線上訂購</h3>
+                            <p class="project-description">一個為傳統酒業設計的線上訂購介面。此專案專注於簡化使用者操作流程，將複雜的訂購需求轉化為直觀的介面，是為特定產業進行數位化轉型的 UI/UX 範例。</p>
+                            <div class="project-buttons">
+                                <button class="project-button launch-demo" data-url="https://chengyou0503.github.io/huatuo/" data-title="華陀酒業 線上訂購 (展示模式)">互動體驗</button>
+                            </div>
+                        </div>
+                    </div>
+                  
+                  <div class="project-card">
+                      <div class="project-image-container"><img src="images/hong-pin-preview.png" alt="泓品工業有限公司 專案預覽" class="project-image"></div>
+                      <div class="project-content">
+                          <div class="project-tags"><span class="tag">多頁式網站</span><span class="tag">企業形象</span></div>
+                          <h3 class="project-title">泓品工業有限公司</h3>
+                          <p class="project-description">一個資訊架構完整的傳統多頁式企業官網，包含關於我們、核心服務、技術優勢等多個頁面，適合需要詳盡內容呈現的精密工業，展現穩固的資訊組織能力。</p>
+                          <div class="project-buttons">
+                              <button class="project-button launch-demo" data-url="https://chengyou0503.github.io/HONG-PIN/" data-title="泓品工業有限公司 (展示模式)">互動體驗</button>
+                          </div>
+                      </div>
+                  </div>
+
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2024 ChengYou. All Rights Reserved.</p>
+    </footer>
+
+    <div id="modal-container" class="modal-container">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title" class="modal-title">專案展示</h3>
+                <div class="modal-actions">
+                    <button id="modal-fullscreen" class="modal-action-btn" title="全螢幕">⛶</button>
+                    <button id="modal-close" class="modal-action-btn" title="關閉">&times;</button>
+                </div>
+            </div>
+            <div class="modal-iframe-container">
+                <iframe id="modal-iframe" src="about:blank" frameborder="0" allowfullscreen></iframe>
+            </div>
+        </div>
+    </div>
+
+    <div id="custom-alert" class="custom-alert"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const cursorGlow = document.getElementById('cursor-glow');
+            if (window.matchMedia("(pointer: fine)").matches) {
+                document.addEventListener('mousemove', (e) => {
+                    cursorGlow.style.left = e.clientX + 'px';
+                    cursorGlow.style.top = e.clientY + 'px';
+                });
+            }
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.project-card').forEach(card => {
+                observer.observe(card);
+            });
+
+            const modalContainer = document.getElementById('modal-container');
+            const modalTitle = document.getElementById('modal-title');
+            const modalIframe = document.getElementById('modal-iframe');
+            const modalCloseBtn = document.getElementById('modal-close');
+            const modalFullscreenBtn = document.getElementById('modal-fullscreen');
+            const launchDemoButtons = document.querySelectorAll('.launch-demo');
+            const customAlert = document.getElementById('custom-alert');
+            let alertTimeout;
+
+            function injectDemoMode(iframe) {
+                try {
+                    const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                    if (!iframeDoc) return;
+                    
+                    const selectors = ['.btn-confirm', '#btn', '#submit-btn'];
+                    const buttonsToDisable = iframeDoc.querySelectorAll(selectors.join(', '));
+
+                    buttonsToDisable.forEach(btn => {
+                        let freshBtn = btn;
+                        if (btn.id) {
+                            btn.outerHTML = btn.outerHTML;
+                            freshBtn = iframeDoc.getElementById(btn.id);
+                        }
+                        if (freshBtn) {
+                            freshBtn.addEventListener('click', (e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                showCustomAlert('此為展示模式，無法送出。');
+                            }, true);
+                        }
+                    });
+                } catch (e) {
+                    console.error("無法注入展示模式 (可能是跨源 iframe):", e);
+                }
+            }
+
+            function openModal(url, title) {
+                modalTitle.textContent = title;
+                modalIframe.src = url;
+                modalContainer.classList.add('active');
+                document.body.style.overflow = 'hidden';
+
+                modalIframe.onload = () => {
+                    injectDemoMode(modalIframe);
+                };
+            }
+
+            function closeModal() {
+                modalContainer.classList.remove('active');
+                modalIframe.src = 'about:blank';
+                document.body.style.overflow = '';
+            }
+
+            launchDemoButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    openModal(button.dataset.url, button.dataset.title);
+                });
+            });
+
+            modalCloseBtn.addEventListener('click', closeModal);
+            modalContainer.addEventListener('click', (e) => {
+                if (e.target === modalContainer) closeModal();
+            });
+
+            modalFullscreenBtn.addEventListener('click', () => {
+                if (document.fullscreenElement) {
+                    document.exitFullscreen();
+                } else {
+                    modalContainer.requestFullscreen().catch(err => {
+                        console.warn(`無法進入全螢幕模式: ${err.message}`);
+                    });
+                }
+            });
+
+            function showCustomAlert(message) {
+                clearTimeout(alertTimeout);
+                customAlert.textContent = message;
+                customAlert.classList.add('show');
+                alertTimeout = setTimeout(() => {
+                    customAlert.classList.remove('show');
+                }, 2500);
+            }
+        });
+    </script>
+</body>
+</html>
